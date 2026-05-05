@@ -2,10 +2,6 @@ import { NextResponse } from "next/server";
 import Anthropic from "@anthropic-ai/sdk";
 import { createClient } from "@/lib/supabase/server";
 
-const anthropic = new Anthropic({
-  apiKey: process.env.ANTHROPIC_API_KEY!,
-});
-
 const PLAN_LIMITS: Record<string, number> = {
   free: 3,
   starter: 30,
@@ -107,6 +103,16 @@ Guidelines:
 Write the proposal now:`;
 
   try {
+    const anthropicApiKey = process.env.ANTHROPIC_API_KEY;
+
+    if (!anthropicApiKey) {
+      return NextResponse.json({ error: "AI service is not configured" }, { status: 503 });
+    }
+
+    const anthropic = new Anthropic({
+      apiKey: anthropicApiKey,
+    });
+
     const message = await anthropic.messages.create({
       model: "claude-sonnet-4-6",
       max_tokens: 1500,

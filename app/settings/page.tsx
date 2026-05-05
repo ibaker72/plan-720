@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Navbar } from "@/components/navbar";
 import { Button } from "@/components/ui/button";
@@ -28,7 +28,6 @@ const PLANS = [
 
 export default function SettingsPage() {
   const router = useRouter();
-  const searchParams = useSearchParams();
   const supabase = createClient();
 
   const [user, setUser] = useState<{ email?: string; id?: string } | null>(null);
@@ -38,8 +37,12 @@ export default function SettingsPage() {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [upgradingPlan, setUpgradingPlan] = useState<string | null>(null);
+  const [upgraded, setUpgraded] = useState(false);
 
-  const upgraded = searchParams.get("upgrade") === "success";
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    setUpgraded(params.get("upgrade") === "success");
+  }, []);
 
   useEffect(() => {
     async function load() {
